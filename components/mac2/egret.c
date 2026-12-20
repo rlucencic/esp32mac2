@@ -298,7 +298,11 @@ static void pseudo_command(uint8_t command, const uint8_t *data, int len)
         eg.tick_mode = len > 0 ? data[0] : 0;
         eg.next_tick = mac_now() + MAC_CPU_HZ;
         break;
-    case 0x0E:      /* the sound chip's (DFAC) settings */
+    case 0x0E:      /* the sound chip's (DFAC) settings: bits 2:0 attenuation/volume 0..7 */
+        if (len > 0) {
+            asc_set_dfac_volume(data[0] & 7);
+        }
+        break;
     case 0x12:      /* interrupt level */
     case 0x13:      /* file server flag */
     default:

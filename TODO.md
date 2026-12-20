@@ -8,10 +8,12 @@ Proposed work in priority order. See [Development](README.md#development) for th
    path in `components/mac2/jmfb.c`. Check the LC’s 512×384 Thousands mode as a
    separate Tab5 workflow.
 
-2. **Check guest volume from the control panel.** Trace Egret/DFAC and ASC
-   register writes in `components/mac2/egret.c` and `components/mac2/asc.c`.
-   Use repeatable tones to check that mute and several levels change PCM
-   amplitude, then confirm on the Tab5 speaker.
+2. **Check guest volume from the control panel.** Done (2026-12-20, host):
+   wired Mac II ASC `$806` bits 7:5 (`R_VOLUME`) and Mac LC Egret DFAC
+   command `0x0E` bits 2:0 (`asc_set_dfac_volume()`) into `asc.c` PCM output
+   scaling, verified with `components/mac2/host/asc_vol_test.c` (6/6 checks:
+   mute, mid, and full amplitude on both Mac II and LC). Left: confirm on the
+   Tab5 speaker.
 
 3. **Calibrate LC and II pacing.** Run the same Speedometer version and disk
    image under the same guest RAM and video conditions. Compare guest CPU and

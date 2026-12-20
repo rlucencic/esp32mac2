@@ -46,6 +46,7 @@ static struct {
     uint8_t fifo[2][FIFO_SIZE];
     uint16_t rd[2], wr[2], count[2];
     uint8_t regs[0x30];             /* $800-$82F */
+    uint8_t dfac_vol;               /* 0..7 from Egret DFAC (0x0E) on LC/V8 */
     uint32_t phase[4], incr[4];     /* wavetable voices */
     bool irq;
     int16_t last[2];                /* the sample playing (held when empty) */
@@ -112,6 +113,7 @@ static void advance(void)
         return;
     }
     int mode = asc.v8 ? 1 : asc.regs[R_MODE] & 3;
+    int vol = asc.v8 ? (asc.dfac_vol & 7) : ((asc.regs[R_VOLUME] >> 5) & 7);
     while (asc.pos < upto) {
         if (mode == 1) {
             int8_t l = fifo_sample(0);
@@ -127,8 +129,8 @@ static void advance(void)
             }
             asc.last[0] = asc.last[1] = (int16_t)(mix * 64);
         }   /* off: the last level stays (the DC blocker fades it out) */
-        asc.frame[asc.pos][0] = asc.last[0];
-        asc.frame[asc.pos][1] = asc.last[1];
+        asc.frame[asc.pos][0] = (int16_t)((asc.last[0] * vol) / 7);
+        asc.frame[asc.pos][1] = (int16_t)((asc.last[1] * vol) / 7);
         asc.pos++;
     }
     if (asc.v8) {
@@ -169,6 +171,8 @@ void asc_reset(bool v8)
 {
     memset(&asc, 0, sizeof(asc));
     asc.v8 = v8;
+    asc.regs[R_VOLUME] = 7u << 5;   /* full volume until guest adjusts it */
+    asc.dfac_vol = 7;
     if (v8) {
         asc.regs[R_MODE] = 1;
         v8_status();
@@ -295,6 +299,12 @@ void asc_write(uint32_t address, uint8_t value)
         asc.regs[r] = value;
     }
     schedule();
+}
+
+void asc_set_dfac_volume(uint8_t level)
+{
+    advance();
+    asc.dfac_vol = level & 7;
 }
 
 void asc_status(mac_chips_status_t *status)

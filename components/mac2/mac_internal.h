@@ -333,6 +333,7 @@ void asc_event(void);
 void asc_frame_end(void);
 void asc_irq_changed(bool active);  /* in the machine: where the line goes */
 void asc_status(mac_chips_status_t *status);    /* mode, FIFOs, voices */
+void asc_set_dfac_volume(uint8_t level);        /* 0..7 from Egret DFAC (0x0E) */
 
 /* chips.c */
 void scc_reset(void);
