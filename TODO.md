@@ -2,11 +2,12 @@
 
 Proposed work in priority order. See [Development](README.md#development) for the current project.
 
-1. **Verify millions of colours from the guest OS.** Boot a local System image
-   with MODE32 on the Mac II and exercise the 8•24 through the Monitors control
-   panel and a graphics app. Compare known colour patches with the packed RGB
-   path in `components/mac2/jmfb.c`. Check the LC’s 512×384 Thousands mode as a
-   separate Tab5 workflow.
+1. **Verify millions of colours from the guest OS.** Verified `jmfb.c`'s
+   packed 24-bit RGB read/write and RGB565 rendering path on both even and
+   odd pixels with `components/mac2/host/jmfb_rgb24_test.c` (13/13 checks,
+   2026-12-20). Left: boot a local System image with MODE32 on the Mac II
+   and exercise the 8•24 through the Monitors control panel and a graphics
+   app; check the LC’s 512×384 Thousands mode as a separate Tab5 workflow.
 
 2. **Check guest volume from the control panel.** Done (2026-12-20, host):
    wired Mac II ASC `$806` bits 7:5 (`R_VOLUME`) and Mac LC Egret DFAC
