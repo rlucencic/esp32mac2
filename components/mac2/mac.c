@@ -436,6 +436,9 @@ bool mac_init(const mac_config_t *config)
     mac_pram_monitor(mac.pram, mac.model, config->monitor);
     mac.pram_changed = config->pram_changed;
     mac.disk_ejected = config->disk_ejected;
+    mac.localtalk_tx = config->localtalk_tx;
+    mac.net_send = config->net_send;
+    memcpy(mac.net_mac, config->net_mac, 6);
 
     if (mac.model == MAC_MODEL_LC) {
         lc_init();

@@ -190,13 +190,23 @@ static int decode(uint32_t a, uint32_t *offset)
 
 static uint8_t slot_read8(uint32_t offset)
 {
-    return (offset >> 24) == 9 ? jmfb_read8(offset & 0xFFFFFF) : 0;
+    uint32_t slot = offset >> 24;
+    if (slot == 9) {
+        return jmfb_read8(offset & 0xFFFFFF);
+    }
+    if (slot == 10 && mac_net_fitted()) {
+        return nubus_eth_read8(offset & 0xFFFFFF);
+    }
+    return 0;
 }
 
 static void slot_write8(uint32_t offset, uint8_t v)
 {
-    if ((offset >> 24) == 9) {
+    uint32_t slot = offset >> 24;
+    if (slot == 9) {
         jmfb_write8(offset & 0xFFFFFF, v);
+    } else if (slot == 10 && mac_net_fitted()) {
+        nubus_eth_write8(offset & 0xFFFFFF, v);
     }
 }
 
@@ -419,6 +429,7 @@ static void reset(void)
     adbx_reset();
     rtc_reset();
     jmfb_reset();
+    nubus_eth_reset();
     asc_reset(false);
 }
 

@@ -74,6 +74,12 @@ typedef struct {
      * tables, or NULL (read-only data in flash is slow on the ESP32)
      */
     void *opcode_tables;
+
+    /* Optional LocalTalk LLAP frame TX callback (SCC Channel B SDLC mode) */
+    void (*localtalk_tx)(const uint8_t *frame, int len);
+    /* Optional NuBus Ethernet card (DP8390/NS8390 in slot $A, usernet) */
+    void (*net_send)(const uint8_t *frame, int len);
+    uint8_t net_mac[6];
 } mac_config_t;
 
 typedef struct {
@@ -110,6 +116,12 @@ void mac_interrupt_switch(void);
 
 /* Emulate one video frame (60.15 Hz) */
 void mac_run_frame(void);
+
+/* LocalTalk (SCC Channel B SDLC) and NuBus Ethernet card (slot $A) */
+void mac_localtalk_receive(const uint8_t *frame, int len);
+bool mac_net_fitted(void);
+int mac_net_receive(const uint8_t *frame, int len);
+void mac_net_counts(uint32_t *sent, uint32_t *received);
 
 void mac_get_status(mac_status_t *status);
 mac_model_t mac_model(void);

@@ -134,6 +134,9 @@ typedef struct {
     void (*pram_changed)(void);
     bool pram_dirty;
     void (*disk_ejected)(int drive);
+    void (*localtalk_tx)(const uint8_t *frame, int len);
+    void (*net_send)(const uint8_t *frame, int len);
+    uint8_t net_mac[6];
 } mac_machine_t;
 
 extern mac_machine_t mac;
@@ -340,6 +343,9 @@ void scc_reset(void);
 uint8_t scc_read(uint32_t address);
 void scc_write(uint32_t address, uint8_t value);
 bool scc_interrupts_enabled(void);
+void nubus_eth_reset(void);
+uint8_t nubus_eth_read8(uint32_t offset);
+void nubus_eth_write8(uint32_t offset, uint8_t v);
 void swim_reset(void);
 uint8_t swim_access(uint32_t address, bool write, uint8_t value);
 void scsi_reset(void);
