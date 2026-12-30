@@ -20,18 +20,17 @@ mac_machine_t mac;
 
 static bool s_reset_pending;
 
-/* The LC's 68020 reaches RAM, ROM and video RAM over a 16-bit bus: every
- * long word, instruction fetches included, is two bus cycles of 3 clocks
- * or more. Musashi's timings are the 68020's cache case on a 32-bit bus.
- * Each of its cycles counts as CPU_SCALE / 256 cycles of the machine's
- * time: about a real LC's speed (Musashi's own timing ran the idle Finder
- * at 2.5 million instructions a second, more than the Tab5 keeps up with).
+/* Musashi's timings are the 68020's cache case on a 32-bit bus. Each of
+ * its cycles counts as mac.cpu_scale / 256 cycles of the machine's time:
+ *   - LC (16 MHz 68020, 16-bit bus): 512 (2.00x, Speedometer ~2.5)
+ *   - Mac II (15.67 MHz 68020, 32-bit bus): 352 (1.375x, Speedometer ~3.7)
  */
-#define CPU_SCALE       512
+#define CPU_SCALE_LC    512
+#define CPU_SCALE_II    352
 
 static inline uint64_t cpu_to_time(uint64_t cycles)
 {
-    return cycles * CPU_SCALE / 256;
+    return cycles * (uint64_t)mac.cpu_scale / 256;
 }
 
 uint64_t mac_now(void)
@@ -210,7 +209,7 @@ static void run_until(uint64_t target)
         }
         if (next > mac.now) {
             mac.slice = (int)(next - mac.now);
-            int cycles = (int)(((uint64_t)mac.slice * 256 + CPU_SCALE - 1) / CPU_SCALE);
+            int cycles = (int)(((uint64_t)mac.slice * 256 + (uint64_t)mac.cpu_scale - 1) / (uint64_t)mac.cpu_scale);
             mac.cpu_running = true;
             int ran = m68k_execute(cycles);
             mac.cpu_running = false;
@@ -439,6 +438,8 @@ bool mac_init(const mac_config_t *config)
     mac.localtalk_tx = config->localtalk_tx;
     mac.net_send = config->net_send;
     memcpy(mac.net_mac, config->net_mac, 6);
+    mac.pmmu = (mac.model == MAC_MODEL_II) && config->pmmu;
+    mac.cpu_scale = (mac.model == MAC_MODEL_II) ? CPU_SCALE_II : CPU_SCALE_LC;
 
     if (mac.model == MAC_MODEL_LC) {
         lc_init();
@@ -448,11 +449,12 @@ bool mac_init(const mac_config_t *config)
     if (!rom_prepare(config->rom, config->rom_size)) {
         return false;
     }
-    MAC_LOGI("%s, %lu MB RAM", name, (unsigned long)(mac.ram_size / MB));
+    MAC_LOGI("%s, %lu MB RAM%s", name, (unsigned long)(mac.ram_size / MB), mac.pmmu ? ", 68851 PMMU" : "");
 
     m68k_init();
     m68k_set_cpu_type(M68K_CPU_TYPE_68020);
     m68k_set_fpu(mac.model == MAC_MODEL_II);       /* the II's 68881 */
+    m68k_set_pmmu(mac.pmmu);                       /* the II's optional 68851 PMMU */
     if (config->opcode_tables != NULL) {
         m68k_use_table_copies(config->opcode_tables);
     }

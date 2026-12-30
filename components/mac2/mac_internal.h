@@ -113,6 +113,8 @@ typedef struct {
     mac_monitor_t monitor;
     const uint8_t *card_rom;        /* II: the video card's declaration ROM */
     uint32_t card_rom_size;
+    bool pmmu;                      /* II: 68851 PMMU installed (replaces HMMU) */
+    int cpu_scale;                  /* machine time per CPU core cycle, in 1/256 */
 
     /* Time */
     uint64_t now;                   /* CPU cycles, as of the last sync */

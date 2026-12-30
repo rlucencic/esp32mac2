@@ -361,7 +361,7 @@ static uint8_t via2_port_b_inputs(void)
 
 static void via2_port_b_changed(uint8_t old_value, uint8_t value)
 {
-    bool mode24 = !(value & 0x08);
+    bool mode24 = !mac.pmmu && !(value & 0x08);
     if (mode24 != ii.mode24) {
         ii.mode24 = mode24;
         update_windows();

@@ -80,6 +80,9 @@ typedef struct {
     /* Optional NuBus Ethernet card (DP8390/NS8390 in slot $A, usernet) */
     void (*net_send)(const uint8_t *frame, int len);
     uint8_t net_mac[6];
+
+    /* Mac II: 68851 PMMU in place of the HMMU (for VM / MODE32 / A/UX) */
+    bool pmmu;
 } mac_config_t;
 
 typedef struct {
